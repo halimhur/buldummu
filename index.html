@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BuldumMu? — Kayıp ve Buluntu Eşya Eşleştirme Platformu</title>
+  <meta name="description" content="Kaybettiğiniz veya bulduğunuz eşyaları hızlıca ilan verin, akıllı eşleştirme ve gizli doğrulama sorusuyla güvenle sahibine ulaştırın." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Üst Menü -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-xl shadow-sm">B?</div>
+        <div>
+          <span class="font-extrabold text-xl tracking-tight text-slate-900">Buldum<span class="text-indigo-600">Mu?</span></span>
+          <p class="text-[11px] text-slate-500 hidden sm:block">Güvenli Kayıp & Buluntu Eşleştirme Ağı</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openNewModal('LOST')" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+          + Bir Şey Kaybettim
+        </button>
+        <button onclick="openNewModal('FOUND')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+          + Bir Şey Buldum
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- 24-72 Saatlik Son Saatler / Acil İlanlar Şeridi -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+          <h2 class="text-sm font-bold text-slate-900">Son Saatler / Acil İlanlar (24–72 Saat)</h2>
+        </div>
+        <span class="text-xs text-slate-500">Detay için karta tıklayın</span>
+      </div>
+      <div id="urgentStrip" class="flex gap-3 overflow-x-auto no-scrollbar pb-1"></div>
+    </section>
+
+    <!-- Arama ve Filtreleme Çubuğu -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+        <div class="md:col-span-5">
+          <input id="searchInput" type="text" oninput="renderListings()" placeholder="Eşya, renk, marka veya yer ara (örn: cüzdan, AirPods, Kadıköy)..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="md:col-span-2">
+          <select id="typeFilter" onchange="renderListings()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="ALL">Tüm İlanlar</option>
+            <option value="FOUND">Buluntu İlanları</option>
+            <option value="LOST">Kayıp İlanları</option>
+          </select>
+        </div>
+        <div class="md:col-span-3">
+          <select id="categoryFilter" onchange="renderListings()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="ALL">Tüm Kategoriler</option>
+            <option value="Cüzdan & Kimlik">Cüzdan & Kimlik</option>
+            <option value="Elektronik">Elektronik</option>
+            <option value="Anahtar & Aksesuar">Anahtar & Aksesuar</option>
+            <option value="Çanta & Valiz">Çanta & Valiz</option>
+            <option value="Evcil Hayvan">Evcil Hayvan</option>
+            <option value="Diğer">Diğer</option>
+          </select>
+        </div>
+        <div class="md:col-span-2">
+          <select id="districtFilter" onchange="renderListings()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="ALL">Tüm İlçeler</option>
+            <option value="Kadıköy">Kadıköy</option>
+            <option value="Üsküdar">Üsküdar</option>
+            <option value="Beşiktaş">Beşiktaş</option>
+            <option value="Şişli">Şişli</option>
+            <option value="Fatih">Fatih</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-1">
+        <span id="resultCount">0 ilan listeleniyor</span>
+        <button onclick="resetDemoData()" class="text-indigo-600 hover:underline cursor-pointer">Örnek verileri sıfırla</button>
+      </div>
+    </section>
+
+    <!-- İlan Listesi -->
+    <section id="listingsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></section>
+
+  </main>
+
+  <!-- Yeni İlan Ekleme Modalı -->
+  <div id="newModal" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="newModalTitle" class="text-lg font-bold text-slate-900">Yeni İlan Oluştur</h3>
+        <button onclick="closeModal('newModal')" class="text-slate-400 hover:text-slate-700 text-xl font-bold cursor-pointer">&times;</button>
+      </div>
+      <form id="newListingForm" onsubmit="handleCreateListing(event)" class="space-y-3">
+        <input type="hidden" id="formType" value="LOST" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori</label>
+            <select id="formCategory" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+              <option value="Cüzdan & Kimlik">Cüzdan & Kimlik</option>
+              <option value="Elektronik">Elektronik</option>
+              <option value="Anahtar & Aksesuar">Anahtar & Aksesuar</option>
+              <option value="Çanta & Valiz">Çanta & Valiz</option>
+              <option value="Evcil Hayvan">Evcil Hayvan</option>
+              <option value="Diğer">Diğer</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">İlçe</label>
+            <select id="formDistrict" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+              <option value="Kadıköy">Kadıköy</option>
+              <option value="Üsküdar">Üsküdar</option>
+              <option value="Beşiktaş">Beşiktaş</option>
+              <option value="Şişli">Şişli</option>
+              <option value="Fatih">Fatih</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Kısa Başlık</label>
+          <input id="formTitle" type="text" required placeholder="Örn: Siyah deri cüzdan veya AirPods kutusu"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nokta / Semt</label>
+            <input id="formSpot" type="text" required placeholder="Örn: Vapur İskelesi"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tarih</label>
+            <input id="formDate" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Genel Açıklama (KVKK gereği TC/Kart no yazmayın)</label>
+          <textarea id="formDesc" rows="2" required placeholder="Eşyanın genel rengini, markasını veya bulunduğu yeri yazın..."
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2">
+          <p class="text-xs font-bold text-amber-900">Güvenlik & Gizli Doğrulama Sorusu</p>
+          <input id="formQuestion" type="text" required placeholder="Örn: Cüzdanın içindeki anahtarlık ne şeklindeydi?"
+            class="w-full px-3 py-2 rounded-lg border border-amber-300 bg-white text-xs" />
+          <input id="formAnswer" type="text" required placeholder="Doğru cevap (Diğer kullanıcılara gizli kalır)"
+            class="w-full px-3 py-2 rounded-lg border border-amber-300 bg-white text-xs" />
+        </div>
+        <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+          <input id="formUrgent" type="checkbox" checked class="rounded text-indigo-600" />
+          <span>24–72 Saatlik "Son Saatler" şeridinde öne çıkar</span>
+        </label>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm cursor-pointer">
+          İlanı Yayınla ve Eşleşmeleri Tara
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- İlan Detay & Doğrulama Modalı -->
+  <div id="detailModal" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="detailContent" class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl max-h-[90vh] overflow-y-auto space-y-4"></div>
+  </div>
+
+  <!-- Tek Tıkla Paylaşım Kartı Modalı -->
+  <div id="shareModal" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="shareContent" class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4"></div>
+  </div>
+
+  <!-- Akıllı Eşleşme Uyarı Modalı -->
+  <div id="matchModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="matchContent" class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border-2 border-emerald-500"></div>
+  </div>
+
+  <script>
+    const INITIAL_LISTINGS = [
+      {
+        id: 'BLM-1042',
+        type: 'FOUND',
+        category: 'Elektronik',
+        title: 'Beyaz Kablosuz Kulaklık Kutusu (AirPods)',
+        district: 'Şişli',
+        spot: 'Osmanbey Metro Çıkışı',
+        date: '2026-12-01',
+        hoursLeft: 68,
+        urgent: true,
+        desc: 'Sabah saatlerinde turnikelerin yakınında bulundu. Koruyucu silikon kılıfı üzerinde.',
+        question: 'Silikon koruyucu kılıf hangi renkte ve üzerinde ne figürü var?',
+        answer: 'lacivert',
+        owner: 'Mert K.'
+      },
+      {
+        id: 'BLM-1041',
+        type: 'LOST',
+        category: 'Cüzdan & Kimlik',
+        title: 'Taba Rengi Deri Kartlık / Cüzdan',
+        district: 'Kadıköy',
+        spot: 'Beşiktaş Vapur İskelesi',
+        date: '2026-12-01',
+        hoursLeft: 54,
+        urgent: true,
+        desc: '18:30 vapuruna binerken düşürmüş olabilirim. İçinde ulaşım kartı ve birkaç banka kartı var.',
+        question: 'Kartlığın iç gözünde hangi renkte ufak bir vesikalık veya not kağıdı var?',
+        answer: 'sarı',
+        owner: 'Selin A.'
+      },
+      {
+        id: 'BLM-1039',
+        type: 'FOUND',
+        category: 'Anahtar & Aksesuar',
+        title: '3 Anahtarlı Ev Anahtarlığı',
+        district: 'Üsküdar',
+        spot: 'Kuzguncuk Sahil Parkı',
+        date: '2026-11-30',
+        hoursLeft: 41,
+        urgent: true,
+        desc: 'Bankın üzerinde unutulmuş halde bulundu. Manyetik bina giriş çipi de takılı.',
+        question: 'Bina giriş çipinin rengi nedir?',
+        answer: 'mavi',
+        owner: 'Hakan D.'
+      },
+      {
+        id: 'BLM-1035',
+        type: 'LOST',
+        category: 'Evcil Hayvan',
+        title: 'Sarman Tekir Kedi (Sol Kulağı Kesik)',
+        district: 'Beşiktaş',
+        spot: 'Abbasağa Parkı Çevresi',
+        date: '2026-11-30',
+        hoursLeft: 29,
+        urgent: true,
+        desc: 'İsmi Tarçın, insanlara alışık ama korkmuş olabilir. Boynunda çıngıraksız yeşil tasma var.',
+        question: 'Tasmasının iç kısmında yazılı olan ikinci kelime nedir?',
+        answer: 'tarçın',
+        owner: 'Zeynep T.'
+      },
+      {
+        id: 'BLM-1028',
+        type: 'FOUND',
+        category: 'Çanta & Valiz',
+        title: 'Siyah Bez Sırt Çantası',
+        district: 'Kadıköy',
+        spot: 'Moda Tramvay Durağı',
+        date: '2026-11-29',
+        hoursLeft: 0,
+        urgent: false,
+        desc: 'Duraktaki bekleme alanında bulundu. İçinde kitap ve not defteri mevcut.',
+        question: 'Çantanın içindeki kitabın adı veya yazarı nedir?',
+        answer: 'orwell',
+        owner: 'Caner B.'
+      }
+    ];
+
+    let listings = JSON.parse(localStorage.getItem('buldummu_listings_v1')) || INITIAL_LISTINGS;
+
+    function saveListings() {
+      localStorage.setItem('buldummu_listings_v1', JSON.stringify(listings));
+    }
+
+    function resetDemoData() {
+      listings = [...INITIAL_LISTINGS];
+      saveListings();
+      renderAll();
+    }
+
+    function getCategoryIcon(cat) {
+      const icons = {
+        'Cüzdan & Kimlik': '🪪',
+        'Elektronik': '🎧',
+        'Anahtar & Aksesuar': '🔑',
+        'Çanta & Valiz': '🎒',
+        'Evcil Hayvan': '🐾',
+        'Diğer': '📦'
+      };
+      return icons[cat] || '📦';
+    }
+
+    function renderUrgentStrip() {
+      const strip = document.getElementById('urgentStrip');
+      const urgentItems = listings.filter(item => item.urgent);
+      strip.innerHTML = urgentItems.map(item => `
+        <div onclick="openDetailModal('${item.id}')" class="min-w-[230px] max-w-[230px] p-3 rounded-xl border ${item.type === 'LOST' ? 'border-rose-200 bg-rose-50/50' : 'border-emerald-200 bg-emerald-50/50'} hover:shadow-md transition cursor-pointer shrink-0">
+          <div class="flex items-center justify-between gap-1 mb-1.5">
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${item.type === 'LOST' ? 'bg-rose-600 text-white' : 'bg-emerald-600 text-white'}">
+              ${item.type === 'LOST' ? 'KAYIP' : 'BULDUM'}
+            </span>
+            <span class="text-[11px] font-semibold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">
+              Son ${item.hoursLeft || 72} sa
+            </span>
+          </div>
+          <p class="text-xs font-bold text-slate-900 truncate">${getCategoryIcon(item.category)} ${item.title}</p>
+          <p class="text-[11px] text-slate-600 truncate mt-0.5">${item.district} • ${item.spot}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderListings() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      const typeF = document.getElementById('typeFilter').value;
+      const catF = document.getElementById('categoryFilter').value;
+      const distF = document.getElementById('districtFilter').value;
+
+      const filtered = listings.filter(item => {
+        const matchesType = typeF === 'ALL' || item.type === typeF;
+        const matchesCat = catF === 'ALL' || item.category === catF;
+        const matchesDist = distF === 'ALL' || item.district === distF;
+        const hay = `${item.title} ${item.desc} ${item.district} ${item.spot} ${item.category}`.toLowerCase();
+        const matchesQ = !q || hay.includes(q);
+        return matchesType && matchesCat && matchesDist && matchesQ;
+      });
+
+      document.getElementById('resultCount').textContent = `${filtered.length} ilan listeleniyor`;
+
+      const grid = document.getElementById('listingsGrid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500 text-sm">Aramanızla eşleşen ilan bulunamadı.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => `
+        <article class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${item.type === 'LOST' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">
+                ${item.type === 'LOST' ? 'KAYIP İLANI' : 'BULUNTU İLANI'}
+              </span>
+              <span class="text-xs text-slate-400 font-mono">${item.id}</span>
+            </div>
+            <h3 class="font-bold text-slate-900 text-base mb-1">${getCategoryIcon(item.category)} ${item.title}</h3>
+            <p class="text-xs font-medium text-indigo-600 mb-2">${item.district} — ${item.spot} • ${item.date}</p>
+            <p class="text-xs text-slate-600 line-clamp-2 mb-3">${item.desc}</p>
+          </div>
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+            <button onclick="openDetailModal('${item.id}')" class="flex-1 py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+              İncele & Doğrula
+            </button>
+            <button onclick="openShareModal('${item.id}')" class="py-2 px-3 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer">
+              Paylaş Kartı
+            </button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function openNewModal(type) {
+      document.getElementById('formType').value = type;
+      document.getElementById('newModalTitle').textContent = type === 'LOST' ? 'Yeni Kayıp Eşya İlanı' : 'Yeni Buluntu Eşya İlanı';
+      document.getElementById('formDate').valueAsDate = new Date();
+      document.getElementById('newModal').classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function handleCreateListing(e) {
+      e.preventDefault();
+      const newItem = {
+        id: 'BLM-' + Math.floor(1050 + Math.random() * 8900),
+        type: document.getElementById('formType').value,
+        category: document.getElementById('formCategory').value,
+        district: document.getElementById('formDistrict').value,
+        title: document.getElementById('formTitle').value.trim(),
+        spot: document.getElementById('formSpot').value.trim(),
+        date: document.getElementById('formDate').value,
+        desc: document.getElementById('formDesc').value.trim(),
+        question: document.getElementById('formQuestion').value.trim(),
+        answer: document.getElementById('formAnswer').value.trim().toLowerCase(),
+        urgent: document.getElementById('formUrgent').checked,
+        hoursLeft: 72,
+        owner: 'Siz'
+      };
+
+      // Akıllı Eşleştirme Kontrolü
+      const oppositeType = newItem.type === 'LOST' ? 'FOUND' : 'LOST';
+      const words = newItem.title.toLowerCase().split(/\s+/).filter(w => w.length > 3);
+      const potentialMatch = listings.find(existing =>
+        existing.type === oppositeType &&
+        existing.category === newItem.category &&
+        (existing.district === newItem.district || words.some(w => existing.title.toLowerCase().includes(w) || existing.desc.toLowerCase().includes(w)))
+      );
+
+      listings.unshift(newItem);
+      saveListings();
+      e.target.reset();
+      closeModal('newModal');
+      renderAll();
+
+      if (potentialMatch) {
+        showMatchAlert(newItem, potentialMatch);
+      }
+    }
+
+    function showMatchAlert(created, matched) {
+      const box = document.getElementById('matchContent');
+      box.innerHTML = `
+        <div class="flex items-center gap-2 text-emerald-700 font-bold text-base">
+          <span>✨ Akıllı Eşleşme Bulundu!</span>
+        </div>
+        <p class="text-xs text-slate-600">Yeni eklediğiniz <strong>"${created.title}"</strong> ilanı, sistemdeki mevcut bir ilanla yüksek uyum gösteriyor:</p>
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1">
+          <span class="text-[10px] font-bold uppercase text-emerald-700">${matched.type === 'FOUND' ? 'Buluntu İlanı' : 'Kayıp İlanı'} • ${matched.id}</span>
+          <p class="text-sm font-bold text-slate-900">${matched.title}</p>
+          <p class="text-xs text-slate-600">${matched.district} — ${matched.spot} (${matched.date})</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="closeModal('matchModal'); openDetailModal('${matched.id}')" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
+            Eşleşen İlanı İncele
+          </button>
+          <button onclick="closeModal('matchModal')" class="py-2.5 px-4 rounded-xl border border-slate-300 text-xs font-semibold cursor-pointer">
+            Kapat
+          </button>
+        </div>
+      `;
+      document.getElementById('matchModal').classList.remove('hidden');
+    }
+
+    function openDetailModal(id) {
+      const item = listings.find(x => x.id === id);
+      if (!item) return;
+      const box = document.getElementById('detailContent');
+      box.innerHTML = `
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${item.type === 'LOST' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">
+            ${item.type === 'LOST' ? 'KAYIP İLANI' : 'BULUNTU İLANI'} • ${item.id}
+          </span>
+          <button onclick="closeModal('detailModal')" class="text-slate-400 hover:text-slate-700 text-xl font-bold cursor-pointer">&times;</button>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">${getCategoryIcon(item.category)} ${item.title}</h3>
+          <p class="text-xs text-indigo-600 font-medium mt-1">${item.district} — ${item.spot} • Tarih: ${item.date}</p>
+        </div>
+        <p class="text-sm text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200">${item.desc}</p>
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-blue-900">
+          <strong>KVKK & Güvenlik Notu:</strong> Kişisel telefon numarası doğrudan paylaşılmaz. İletişim kanalını açmak için aşağıdaki gizli doğrulama sorusunu yanıtlayın.
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-2">
+          <p class="text-xs font-bold text-amber-900">Gizli Doğrulama Sorusu:</p>
+          <p class="text-sm font-medium text-slate-800">"${item.question}"</p>
+          <input id="verifyInput" type="text" placeholder="Cevabınızı yazın..." class="w-full px-3 py-2 rounded-lg border border-amber-300 bg-white text-sm" />
+          <button onclick="verifyAnswer('${item.id}')" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">
+            Yanıtı Doğrula ve İletişimi Aç
+          </button>
+          <div id="verifyFeedback" class="text-xs font-semibold pt-1"></div>
+        </div>
+      `;
+      document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    function verifyAnswer(id) {
+      const item = listings.find(x => x.id === id);
+      const val = document.getElementById('verifyInput').value.trim().toLowerCase();
+      const fb = document.getElementById('verifyFeedback');
+      if (!val) {
+        fb.innerHTML = `<span class="text-rose-600">Lütfen bir yanıt girin.</span>`;
+        return;
+      }
+      if (val.includes(item.answer) || item.answer.includes(val)) {
+        fb.innerHTML = `<div class="p-3 mt-2 rounded-xl bg-emerald-100 text-emerald-900">
+          ✅ Doğrulama başarılı! İlan sahibi <strong>${item.owner}</strong> ile güvenli mesajlaşma kanalı açıldı. Halka açık bir noktada (vapur iskelesi, zabıta noktası vb.) teslimat planlayabilirsiniz.
+        </div>`;
+      } else {
+        fb.innerHTML = `<span class="text-rose-600">❌ Yanıt eşleşmedi. Eşyaya ait ayırt edici bilgiyi tekrar kontrol edin.</span>`;
+      }
+    }
+
+    function openShareModal(id) {
+      const item = listings.find(x => x.id === id);
+      if (!item) return;
+      const shareText = `🔍 BuldumMu? ${item.type === 'LOST' ? 'KAYIP İLANI' : 'BULUNTU İLANI'} (${item.id})\n📌 ${item.title}\n📍 ${item.district} - ${item.spot} (${item.date})\n🔒 Güvenli doğrulama ile sahibine ulaştırmak için ilanı inceleyin.`;
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+
+      const box = document.getElementById('shareContent');
+      box.innerHTML = `
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h3 class="text-base font-bold text-slate-900">Paylaşım Kartı (Gizli Soru Korunur)</h3>
+          <button onclick="closeModal('shareModal')" class="text-slate-400 hover:text-slate-700 text-xl font-bold cursor-pointer">&times;</button>
+        </div>
+        <div class="rounded-2xl p-4 bg-gradient-to-br from-indigo-600 to-slate-900 text-white space-y-2 shadow-md">
+          <div class="flex items-center justify-between text-xs">
+            <span class="px-2 py-0.5 rounded bg-white/20 font-bold">${item.type === 'LOST' ? 'KAYIP' : 'BULUNTU'}</span>
+            <span class="font-mono opacity-80">${item.id}</span>
+          </div>
+          <p class="text-base font-extrabold">${item.title}</p>
+          <p class="text-xs text-indigo-100">📍 ${item.district} / ${item.spot} • 📅 ${item.date}</p>
+          <p class="text-[11px] text-slate-300 pt-2 border-t border-white/15">Doğrulama sorusu güvenlik nedeniyle bu kartta gizlenmiştir.</p>
+        </div>
+        <div class="flex flex-col gap-2">
+          <a href="${waUrl}" target="_blank" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-center text-xs font-bold">
+            WhatsApp ile Paylaş
+          </a>
+          <button onclick="navigator.clipboard.writeText(\`${shareText}\`); this.textContent='Kopyalandı!';" class="w-full py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer">
+            Paylaşım Metnini Kopyala
+          </button>
+        </div>
+      `;
+      document.getElementById('shareModal').classList.remove('hidden');
+    }
+
+    function renderAll() {
+      renderUrgentStrip();
+      renderListings();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
